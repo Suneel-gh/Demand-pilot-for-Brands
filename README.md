@@ -1,6 +1,6 @@
-# DemandPilot for Brands
+# Growth Radar & Growth Cockpit
 
-A responsive browser prototype for an AI-assisted brand growth operations workspace.
+A responsive browser prototype for an AI-assisted brand growth operations workspace. **Growth Radar** surfaces market and account opportunities; **Growth Cockpit** provides the operating view for pipeline, execution, conversion and risk.
 
 ## Open the prototype
 
@@ -11,10 +11,20 @@ Open `index.html` directly, or enable GitHub Pages:
 3. Choose the default branch and `/(root)`.
 4. Save and open the Pages URL after deployment completes.
 
-## Account intelligence and discovery\n\nThe prototype now has two distinct account acquisition paths:\n\n1. **Global market signals:** configure geography, industry, signal category and lookback period. The UI defines the discovery request and intended evidence workflow. Live news, hiring, funding, company and intent-data providers are not yet connected.\n2. **Your account sources:** import a CSV account list in the browser. Excel/XLSX parsing, Google Sheets, Excel Online, Firebase/Firestore, Salesforce, HubSpot and custom APIs are represented as connection targets and require secure backend connectors.\n\n**On-demand account lookup:** enter a company name or domain (for example Lenovo or ServiceNow) to create an enrichment request. The production brief is designed to cover company profile, products, geography, leadership, recent news, hiring, investment, marketing footprint, technology stack, competitors and growth hypotheses, with evidence links and dates. The current front-end displays a research template and pending status; it does not claim to have fetched or verified live account intelligence.\n\n## Implemented workspace
+## Account intelligence and discovery\n\nThe prototype now has two distinct account acquisition paths:\n\n1. **Global market signals:** configure geography, industry, signal category and lookback period. The UI defines the discovery request and intended evidence workflow. Live news, hiring, funding, company and intent-data providers are not yet connected.\n2. **Your account sources:** import a CSV account list in the browser. Excel/XLSX parsing, Google Sheets, Excel Online, Firebase/Firestore, Salesforce, HubSpot and custom APIs are represented as connection targets and require secure backend connectors.\n\n**On-demand account lookup:** enter a company name or domain (for example Lenovo or ServiceNow) to create an enrichment request. The production brief is designed to cover company profile, products, geography, leadership, recent news, hiring, investment, marketing footprint, technology stack, competitors and growth hypotheses, with evidence links and dates. The current front-end displays a research template and pending status; it does not claim to have fetched or verified live account intelligence.\n\n## Product experience
 
-- **Overview:** growth KPIs, funnel, activity, agent team and priority accounts.
-- **Account intelligence:** global market signal criteria, CSV import, source connection entry points and on-demand company lookup brief template.\n- **Account export:** download a consolidated CSV with account details, source, lead stage, fit scores, signals, available research fields, evidence URLs/dates, workflow progress and related approval items. The CSV is UTF-8 with BOM for spreadsheet compatibility and opens in Excel.\n- **Prospects:** search, fit-score filtering and add-account interaction.
+- **Growth Radar:** market-signal criteria, account discovery intake, own-account import paths, manual enrichment requests, opportunity queue and consolidated CSV export.
+- **Growth Cockpit:** executive growth overview with funnel, pipeline value by stage, execution pulse, account watchlist, activity feed and ownership visibility.
+- **Shared workspace:** prospects, AI agent roles, guided workflows, lifecycle, analytics and human approvals.
+
+## Sample data and transparency
+
+The prototype is preloaded with a fictional 12-account portfolio across retail, consumer goods, technology, financial services, healthcare, mobility, food and manufacturing. Sample records include fit and intent scores, buying signals, lifecycle stages, illustrative opportunity values, account owners and last-updated labels. Dashboard aggregates (including funnel, pipeline, retention and activity figures) are also illustrative demo metrics intended to make the screens testable and comparable during product review. They are not actual company performance, sourced market intelligence, forecasts or customer records. The UI labels sample/demo data; imported user records remain separate from the seeded portfolio.
+
+## Implemented workspace
+
+- **Growth Cockpit:** growth KPIs, funnel, pipeline by stage, execution pulse, activity, agent team and priority account watchlist.
+- **Growth Radar:** global market signal criteria, sample signal summary, CSV import, source connection entry points and on-demand company lookup brief template.\n- **Account export:** download a consolidated CSV with account details, source, lead stage, fit scores, signals, available research fields, evidence URLs/dates, workflow progress and related approval items. The CSV is UTF-8 with BOM for spreadsheet compatibility and opens in Excel.\n- **Prospects:** search, fit-score filtering and add-account interaction.
 - **AI agents:** six role-defined agents with responsibilities and example outputs.
 - **Workflows:** interactive Scout → Research → Signal → Drafter sequence, account selection, step completion, output preview, reset and activity history.
 - **Lifecycle:** awareness, onboarding, conversion, retention, advocacy and winback.
@@ -53,7 +63,7 @@ To turn the demo runner into live agents, the next implementation requires:
 - Server-side persistence, retry/error handling, rate limits and observability.
 - Data-source citations and freshness metadata on research and buying signals.
 
-The current UI and workflow sequence provide the interaction model for those integrations; they do not imply that integrations are already active.
+The current UI and workflow sequence provide the interaction model for those integrations; they do not imply that integrations are already active. The seeded account portfolio and aggregate metrics are fictional demonstration values.
 
 ## Technology
 
