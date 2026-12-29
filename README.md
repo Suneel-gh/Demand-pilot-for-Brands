@@ -28,7 +28,7 @@ The prototype now has two distinct account acquisition paths:
 
 ## Growth Radar → Growth Cockpit handoff
 
-Accounts in the Radar discovery queue can be promoted into the shared Prospects workspace with **Send to Cockpit**. Each opportunity has an editable handoff record with stage (Discovered, Qualified, Opportunity, Evaluation, Proposal, Negotiation, Won or Lost), priority, accountable owner, estimated opportunity value (INR lakh), next action and due date. The Growth Cockpit displays a prioritised handoff queue; the Prospects workspace supports editing and filtering by stage. Handoff fields are saved with the account in browser localStorage and included in the consolidated CSV export. These are local demo records, not CRM writes or live pipeline updates.
+Accounts in the Radar discovery queue can be promoted into the shared Prospects workspace with **Send to Cockpit**. Each opportunity has an editable handoff record with stage (Discovered, Qualified, Opportunity, Evaluation, Proposal, Negotiation, Won or Lost), priority, accountable owner, estimated opportunity value (INR lakh), next action and due date. The Growth Cockpit displays a prioritised handoff queue; the Prospects workspace supports editing and filtering by stage. Handoff fields are saved with the account in browser localStorage and included in the consolidated CSV export. These are local demo records, not CRM writes or live pipeline updates. The Opportunity Management layer adds a due-action queue with overdue/due-soon highlighting, calculated open/overdue/won and closed-account win-rate metrics, manual account activity notes, and an account-level activity timeline. Stage and owner changes are automatically timestamped in each account's history. Activity history is stored locally with the prospect record; it is not a central audit log and does not sync across browsers or devices.
 
 ## Sample data and transparency
 
@@ -36,7 +36,8 @@ The prototype is preloaded with a fictional 12-account portfolio across retail, 
 
 ## Implemented workspace
 
-- **Growth Cockpit:** growth KPIs, funnel, pipeline by stage, execution pulse, activity, agent team and priority account watchlist.
+- **Growth Cockpit:** growth KPIs, funnel, pipeline by stage, execution pulse, agent team, priority account watchlist and opportunity accountability.
+- **Opportunity management:** due/overdue action queue, stage and owner change history, manually logged account activity, open/overdue/won counts and a win rate calculated from locally tracked Won/Lost accounts.
 - **Growth Radar:** global market signal criteria, sample signal summary, CSV import, source connection entry points and on-demand company lookup brief template.
 - **Account export:** download a consolidated CSV with account details, source, lead stage, fit scores, signals, available research fields, evidence URLs/dates, workflow progress and related approval items. The CSV is UTF-8 with BOM for spreadsheet compatibility and opens in Excel.
 - **Prospects:** search, fit-score filtering and add-account interaction.
