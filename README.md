@@ -20,11 +20,21 @@ The prototype now has two distinct account acquisition paths:
 
 **On-demand account lookup:** enter a company name or domain (for example Lenovo or ServiceNow) to create an enrichment request. The production brief is designed to cover company profile, products, geography, leadership, recent news, hiring, investment, marketing footprint, technology stack, competitors and growth hypotheses, with evidence links and dates. The current front-end displays a research template and pending status; it does not claim to have fetched or verified live account intelligence.
 
-## Product experience
+## Product experience and operating story
 
-- **Growth Radar:** market-signal criteria, account discovery intake, own-account import paths, manual enrichment requests, opportunity queue and consolidated CSV export.
-- **Growth Cockpit:** executive growth overview with funnel, pipeline value by stage, execution pulse, account watchlist, activity feed and ownership visibility.
-- **Shared workspace:** prospects, AI agent roles, guided workflows, lifecycle, analytics and human approvals.
+The product is organised around one connected growth journey rather than a set of unrelated screens:
+
+**Discover → Validate → Activate → Convert → Grow**
+
+1. **Discover — Growth Radar:** identify where demand may be emerging. Use market/geography, industry, signal and lookback criteria; import a target universe; request account enrichment; review fit and intent indicators. Radar is the discovery and evidence layer, not the sales pipeline.
+2. **Validate — Research & qualification:** select an account and run the guided Scout → Research → Signal steps. Check the business trigger, fit, likely need and stakeholders before spending sales effort. The workflow runner keeps the selected account in context.
+3. **Activate — Account workspace:** promote an account from Radar into the shared account record. Assign an owner, stage, priority, indicative value, next action and due date. The same record is used by the Cockpit, workflow, activity history and revenue analysis.
+4. **Convert — Growth Cockpit & Revenue Intelligence:** Growth Cockpit is the operating control tower for ownership, next actions, overdue work and pipeline momentum. Revenue Intelligence analyses open and weighted pipeline, expected close month, ageing, stage mix, owner performance, closed wins and lost reasons.
+5. **Grow — Customer lifecycle:** connect the new-customer outcome to onboarding, retention, expansion, advocacy and winback activities.
+
+**Growth Radar answers “where should we look?” Growth Cockpit answers “what is happening, who owns it, what happens next, and what revenue could result?”** The journey strip on the Radar, Cockpit and workflow screens links these steps. A promoted account remains selected when moving into the guided workflow so users can continue with the same account rather than restarting elsewhere.
+
+- **Shared workspace:** one account record feeds prospects, AI agent roles, guided workflows, activity and change history, lifecycle, revenue intelligence, approvals and consolidated CSV export.
 
 ## Growth Radar → Growth Cockpit handoff
 
