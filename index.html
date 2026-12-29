@@ -125,6 +125,21 @@ let approvals=[
 ];
 prospects=JSON.parse(localStorage.getItem('dp_prospects')||'null')||prospects;approvals=JSON.parse(localStorage.getItem('dp_approvals')||'null')||approvals;
 prospects.forEach(p=>{p.handoffStage=p.handoffStage||p.stage||'Discovered';p.priority=p.priority||((p.score||0)>=80?'High':'Medium');p.owner=p.owner||'Unassigned';p.value=Number(p.value)||0;p.nextAction=p.nextAction||'Review account signal and confirm business need';p.dueDate=p.dueDate||'2027-01-15'});
+ const demoRevenueMeta={
+ 'Northstar Retail':{createdAt:'2026-10-03',closeDate:'2027-01-20'},
+ 'Meridian Consumer':{createdAt:'2026-10-18',closeDate:'2027-02-12'},
+ 'Aster Technologies':{createdAt:'2026-11-02',closeDate:'2027-02-26'},
+ 'BluePeak Finance':{createdAt:'2026-11-15',closeDate:'2027-03-12'},
+ 'UrbanNest Living':{createdAt:'2026-11-20',closeDate:'2027-03-25'},
+ 'Cedar & Co':{createdAt:'2026-09-12',closeDate:'2026-12-18',stage:'Won'},
+ 'Vertex Health':{createdAt:'2026-10-09',closeDate:'2027-01-29'},
+ 'Nimbus Cloud':{createdAt:'2026-10-28',closeDate:'2027-02-19'},
+ 'Solstice Mobility':{createdAt:'2026-11-05',closeDate:'2027-03-19'},
+ 'Harbor Financial':{createdAt:'2026-10-22',closeDate:'2027-01-31',stage:'Lost',lostReason:'No decision'},
+ 'Evergreen Foods':{createdAt:'2026-09-28',closeDate:'2027-01-15'},
+ 'Atlas Manufacturing':{createdAt:'2026-10-14',closeDate:'2027-02-05',stage:'Lost',lostReason:'Budget'}
+ };
+ prospects.forEach(p=>{const m=demoRevenueMeta[p.company];if(m){p.createdAt=p.createdAt||m.createdAt;p.closeDate=p.closeDate||m.closeDate;if(!p.handoffUpdated&&m.stage){p.stage=m.stage;p.handoffStage=m.stage;p.lostReason=p.lostReason||m.lostReason||''}}});
 const $=s=>document.querySelector(s);
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function agentCard(a,scope){return '<article class="agent"><div class="agent-head"><div class="agent-symbol">'+a.icon+'</div><span class="status">'+a.tag+'</span></div><h4>'+a.name+'</h4><p>'+a.desc+'</p><div class="agent-foot"><span>● Local demo logic</span><span><button data-run-agent="'+scope+':'+a.id+'">Run agent ↗</button> <button data-agent="'+scope+':'+a.id+'">Details</button></span></div><div class="agent-detail" id="detail-'+scope+'-'+a.id+'" hidden><b>What it does</b><ul>'+a.tasks.map(t=>'<li>'+t+'</li>').join('')+'</ul><b>Latest execution</b><div class="agent-run-output">No execution yet. Run this agent to generate an account-specific demo result.</div><br><span style="color:#7b887f">Prototype mode: local rule-based output; no external AI, web research or CRM action is connected.</span></div></article>'}
