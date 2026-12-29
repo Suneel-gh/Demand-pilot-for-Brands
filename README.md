@@ -26,6 +26,10 @@ The prototype now has two distinct account acquisition paths:
 - **Growth Cockpit:** executive growth overview with funnel, pipeline value by stage, execution pulse, account watchlist, activity feed and ownership visibility.
 - **Shared workspace:** prospects, AI agent roles, guided workflows, lifecycle, analytics and human approvals.
 
+## Growth Radar → Growth Cockpit handoff
+
+Accounts in the Radar discovery queue can be promoted into the shared Prospects workspace with **Send to Cockpit**. Each opportunity has an editable handoff record with stage (Discovered, Qualified, Opportunity, Evaluation, Proposal, Negotiation, Won or Lost), priority, accountable owner, estimated opportunity value (INR lakh), next action and due date. The Growth Cockpit displays a prioritised handoff queue; the Prospects workspace supports editing and filtering by stage. Handoff fields are saved with the account in browser localStorage and included in the consolidated CSV export. These are local demo records, not CRM writes or live pipeline updates.
+
 ## Sample data and transparency
 
 The prototype is preloaded with a fictional 12-account portfolio across retail, consumer goods, technology, financial services, healthcare, mobility, food and manufacturing. Sample records include fit and intent scores, buying signals, lifecycle stages, illustrative opportunity values, account owners and last-updated labels. Dashboard aggregates (including funnel, pipeline, retention and activity figures) are also illustrative demo metrics intended to make the screens testable and comparable during product review. They are not actual company performance, sourced market intelligence, forecasts or customer records. The UI labels sample/demo data; imported user records remain separate from the seeded portfolio.
