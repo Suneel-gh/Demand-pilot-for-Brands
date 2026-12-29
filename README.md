@@ -11,7 +11,16 @@ Open `index.html` directly, or enable GitHub Pages:
 3. Choose the default branch and `/(root)`.
 4. Save and open the Pages URL after deployment completes.
 
-## Account intelligence and discovery\n\nThe prototype now has two distinct account acquisition paths:\n\n1. **Global market signals:** configure geography, industry, signal category and lookback period. The UI defines the discovery request and intended evidence workflow. Live news, hiring, funding, company and intent-data providers are not yet connected.\n2. **Your account sources:** import a CSV account list in the browser. Excel/XLSX parsing, Google Sheets, Excel Online, Firebase/Firestore, Salesforce, HubSpot and custom APIs are represented as connection targets and require secure backend connectors.\n\n**On-demand account lookup:** enter a company name or domain (for example Lenovo or ServiceNow) to create an enrichment request. The production brief is designed to cover company profile, products, geography, leadership, recent news, hiring, investment, marketing footprint, technology stack, competitors and growth hypotheses, with evidence links and dates. The current front-end displays a research template and pending status; it does not claim to have fetched or verified live account intelligence.\n\n## Product experience
+## Account intelligence and discovery
+
+The prototype now has two distinct account acquisition paths:
+
+1. **Global market signals:** configure geography, industry, signal category and lookback period. The UI defines the discovery request and intended evidence workflow. Live news, hiring, funding, company and intent-data providers are not yet connected.
+2. **Your account sources:** import a CSV account list in the browser. Excel/XLSX parsing, Google Sheets, Excel Online, Firebase/Firestore, Salesforce, HubSpot and custom APIs are represented as connection targets and require secure backend connectors.
+
+**On-demand account lookup:** enter a company name or domain (for example Lenovo or ServiceNow) to create an enrichment request. The production brief is designed to cover company profile, products, geography, leadership, recent news, hiring, investment, marketing footprint, technology stack, competitors and growth hypotheses, with evidence links and dates. The current front-end displays a research template and pending status; it does not claim to have fetched or verified live account intelligence.
+
+## Product experience
 
 - **Growth Radar:** market-signal criteria, account discovery intake, own-account import paths, manual enrichment requests, opportunity queue and consolidated CSV export.
 - **Growth Cockpit:** executive growth overview with funnel, pipeline value by stage, execution pulse, account watchlist, activity feed and ownership visibility.
@@ -24,7 +33,9 @@ The prototype is preloaded with a fictional 12-account portfolio across retail, 
 ## Implemented workspace
 
 - **Growth Cockpit:** growth KPIs, funnel, pipeline by stage, execution pulse, activity, agent team and priority account watchlist.
-- **Growth Radar:** global market signal criteria, sample signal summary, CSV import, source connection entry points and on-demand company lookup brief template.\n- **Account export:** download a consolidated CSV with account details, source, lead stage, fit scores, signals, available research fields, evidence URLs/dates, workflow progress and related approval items. The CSV is UTF-8 with BOM for spreadsheet compatibility and opens in Excel.\n- **Prospects:** search, fit-score filtering and add-account interaction.
+- **Growth Radar:** global market signal criteria, sample signal summary, CSV import, source connection entry points and on-demand company lookup brief template.
+- **Account export:** download a consolidated CSV with account details, source, lead stage, fit scores, signals, available research fields, evidence URLs/dates, workflow progress and related approval items. The CSV is UTF-8 with BOM for spreadsheet compatibility and opens in Excel.
+- **Prospects:** search, fit-score filtering and add-account interaction.
 - **AI agents:** six role-defined agents with responsibilities and example outputs.
 - **Workflows:** interactive Scout → Research → Signal → Drafter sequence, account selection, step completion, output preview, reset and activity history.
 - **Lifecycle:** awareness, onboarding, conversion, retention, advocacy and winback.
