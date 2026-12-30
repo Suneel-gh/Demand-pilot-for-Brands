@@ -312,7 +312,7 @@ let accountRecords=migrateAccountStore();prospects=accountRecords;persistAccount
 const ACCOUNT_STORE_KEY='dp_accounts_v2';
 const ACCOUNT_SCHEMA_VERSION=2;
 const accountKey=v=>String(v||'').trim().toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
-const accountIdFor=p=>'acct_'+accountKey(p.domain||p.website||p.company).replace(/ /g,'_');
+const accountIdFor=p=>'acct_'+accountKey(p.company||p.domain||p.website).replace(/ /g,'_');
 function mergeAccountRecords(base,incoming){
  const merged={...base};
  for(const [k,v] of Object.entries(incoming||{})){
@@ -329,8 +329,8 @@ function migrateAccountStore(){
  const stored=readStore(ACCOUNT_STORE_KEY,null,v=>v&&v.schemaVersion===ACCOUNT_SCHEMA_VERSION&&Array.isArray(v.accounts));
  const candidates=[...(stored?.accounts||[]),...prospects];
  const byKey=new Map();
- for(const p of candidates){const key=accountKey(p.domain||p.website||p.company);if(!key)continue;const old=byKey.get(key);byKey.set(key,old?mergeAccountRecords(old,p):mergeAccountRecords({},p));}
- for(const a of intelligenceAccounts){const key=accountKey(a.domain||a.website||a.name);if(!key)continue;const incoming={company:a.name,industry:a.industry,score:Number(a.score)||0,signal:a.signal,source:a.source,website:a.website||a.domain,geography:a.geography,researchNotes:a.overview||a.insights,evidenceUrls:a.sourceUrls||[],radarSignal:a.signal,radarFit:a.score};const old=byKey.get(key);byKey.set(key,old?mergeAccountRecords(old,incoming):mergeAccountRecords({},incoming));}
+ for(const p of candidates){const key=accountKey(p.company)||accountKey(p.domain||p.website);if(!key)continue;const old=byKey.get(key);byKey.set(key,old?mergeAccountRecords(old,p):mergeAccountRecords({},p));}
+ for(const a of intelligenceAccounts){const key=accountKey(a.name)||accountKey(a.domain||a.website);if(!key)continue;const incoming={company:a.name,industry:a.industry,score:Number(a.score)||0,signal:a.signal,source:a.source,website:a.website||a.domain,geography:a.geography,researchNotes:a.overview||a.insights,evidenceUrls:a.sourceUrls||[],radarSignal:a.signal,radarFit:a.score};const old=byKey.get(key);byKey.set(key,old?mergeAccountRecords(old,incoming):mergeAccountRecords({},incoming));}
  const accounts=[...byKey.values()];
  accounts.forEach(p=>{p.accountId=p.accountId||accountIdFor(p);p.handoffStage=p.handoffStage||p.stage||'Discovered';p.stage=p.handoffStage;p.activity=Array.isArray(p.activity)?p.activity:[]});
  return accounts;
@@ -344,13 +344,13 @@ function syncAccountArrays(){
  localStorage.setItem('dp_prospects',JSON.stringify(prospects));
 }
 function upsertAccountRecord(p){
- const id=p.accountId||accountIdFor(p),idx=accountRecords.findIndex(x=>x.accountId===id||accountKey(x.domain||x.website||x.company)===accountKey(p.domain||p.website||p.company));
+ const id=p.accountId||accountIdFor(p),idx=accountRecords.findIndex(x=>x.accountId===id||(accountKey(x.company)&&accountKey(x.company)===accountKey(p.company))||(x.domain&&p.domain&&accountKey(x.domain)===accountKey(p.domain)));
  const next=idx>=0?mergeAccountRecords(accountRecords[idx],p):mergeAccountRecords({},p);
  next.accountId=idx>=0?accountRecords[idx].accountId:id;next.updatedAt=new Date().toISOString();
  if(idx>=0)accountRecords[idx]=next;else accountRecords.unshift(next);
  syncAccountArrays();persistAccountStore();return next;
 }
-function findAccountRecord(name){const key=accountKey(name);return accountRecords.find(p=>p.accountId===name||accountKey(p.company)===key||accountKey(p.domain||p.website)===key)||null;}
+function findAccountRecord(name){const key=accountKey(name);return accountRecords.find(p=>p.accountId===name||accountKey(p.company)===key||accountKey(p.domain)===key||accountKey(p.website)===key)||null;}
 
 function renderIntelligence(){const el=$('#intelligenceRows');if(!el)return;el.innerHTML=intelligenceAccounts.length?intelligenceAccounts.map((a,i)=>'<tr><td class="company">'+a.name+'</td><td>'+a.source+'</td><td>'+a.signal+'</td><td class="score">'+(a.score||'—')+'</td><td><button class="link" data-account-detail="'+a.name.replace(/"/g,'&quot;')+'">Open 360 ↗</button> <button class="link" data-promote="'+i+'">Send to Cockpit</button></td></tr>').join(''):'<tr><td colspan="5" class="empty-note">No imported or discovered accounts yet.</td></tr>'}
 function addIntel(a){intelligenceAccounts.unshift(a);localStorage.setItem('dp_intelligence_accounts',JSON.stringify(intelligenceAccounts));renderIntelligence()}
