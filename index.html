@@ -346,7 +346,7 @@ function syncAccountArrays(){
 function upsertAccountRecord(p){
  const id=p.accountId||accountIdFor(p),idx=accountRecords.findIndex(x=>x.accountId===id||accountKey(x.domain||x.website||x.company)===accountKey(p.domain||p.website||p.company));
  const next=idx>=0?mergeAccountRecords(accountRecords[idx],p):mergeAccountRecords({},p);
- next.accountId=id;next.updatedAt=new Date().toISOString();
+ next.accountId=idx>=0?accountRecords[idx].accountId:id;next.updatedAt=new Date().toISOString();
  if(idx>=0)accountRecords[idx]=next;else accountRecords.unshift(next);
  syncAccountArrays();persistAccountStore();return next;
 }
