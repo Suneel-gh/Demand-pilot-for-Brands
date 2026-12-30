@@ -36,6 +36,14 @@ The product is organised around one connected growth journey rather than a set o
 
 - **Shared workspace:** one account record feeds prospects, AI agent roles, guided workflows, activity and change history, lifecycle, revenue intelligence, approvals and consolidated CSV export.
 
+## Account data layer and cloud-readiness
+
+The prototype now migrates account records into a versioned `dp_accounts_v2` browser store and assigns stable account IDs. It consolidates duplicate records by normalized company name (or domain where present), preserves existing activity history, and keeps the legacy prospect key available for compatibility with the current screens. Account 360 saves update the shared account collection.
+
+**Current runtime boundary:** this is still local-first browser persistence. The app does not yet have cross-device sync, hosted authentication, server-side conflict resolution or live CRM connectivity. A stable ID and a central data contract are foundations, not a deployed cloud database.
+
+A Supabase/Postgres schema contract is included at `backend/supabase-schema.sql`. It defines owner-scoped accounts and account activities, indexes, uniqueness constraints and row-level security policies. To activate cloud persistence, a Supabase project must be provisioned, the SQL applied, authentication configured, and a secure authenticated client adapter integrated. Do not put a Supabase service-role key in browser code. The schema file is not a live database connection.
+
 ## Unified Account 360 workspace
 
 **Account 360** is the shared account workspace behind Growth Radar and Growth Cockpit. Open it from an account row in either the Radar discovery queue or the Cockpit account workspace. If a Radar-only account is opened before promotion, the prototype creates its local Cockpit account record so the same account can continue through qualification and execution.
