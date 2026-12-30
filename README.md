@@ -36,6 +36,19 @@ The product is organised around one connected growth journey rather than a set o
 
 - **Shared workspace:** one account record feeds prospects, AI agent roles, guided workflows, activity and change history, lifecycle, revenue intelligence, approvals and consolidated CSV export.
 
+## Unified Account 360 workspace
+
+**Account 360** is the shared account workspace behind Growth Radar and Growth Cockpit. Open it from an account row in either the Radar discovery queue or the Cockpit account workspace. If a Radar-only account is opened before promotion, the prototype creates its local Cockpit account record so the same account can continue through qualification and execution.
+
+The Account 360 view brings together:
+- **Profile and qualification:** industry, website/domain, geography, ICP fit, buying signal, qualification status and research notes.
+- **Evidence context:** Radar source, signal, fit and evidence URLs carried into the account record. Evidence remains user-supplied/imported or pending; the prototype does not independently verify it.
+- **Commercial execution:** pipeline stage, priority, owner, opportunity value, next action, due date, expected close date and lost reason.
+- **Customer lifecycle:** prospect, onboarding, active customer, at risk, expansion, advocacy or churned.
+- **Activity and change history:** manually logged calls, meetings, emails, research, blockers and internal notes, plus stage/owner changes.
+
+Saving Account 360 updates the browser-local prospect record used by the account workspace, Growth Cockpit and Revenue Intelligence. When a matching Radar record exists, its local intelligence fields are updated as well. The workflow selector and existing account activity views continue to use the same prospect record. This is a shared local-browser record model, not a server-side master database: it does not sync across browsers or devices, and it is not a CRM integration.
+
 ## Growth Radar → Growth Cockpit handoff
 
 Accounts in the Radar discovery queue can be promoted into the shared Prospects workspace with **Send to Cockpit**. Each opportunity has an editable handoff record with stage (Discovered, Qualified, Opportunity, Evaluation, Proposal, Negotiation, Won or Lost), priority, accountable owner, estimated opportunity value (INR lakh), next action and due date. The Growth Cockpit displays a prioritised handoff queue; the Prospects workspace supports editing and filtering by stage. Handoff fields are saved with the account in browser localStorage and included in the consolidated CSV export. These are local demo records, not CRM writes or live pipeline updates. The Opportunity Management layer adds a due-action queue with overdue/due-soon highlighting, calculated open/overdue/won and closed-account win-rate metrics, manual account activity notes, and an account-level activity timeline. Stage and owner changes are automatically timestamped in each account's history. Activity history is stored locally with the prospect record; it is not a central audit log and does not sync across browsers or devices.
