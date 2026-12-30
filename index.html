@@ -174,7 +174,7 @@ prospects.forEach(p=>{p.handoffStage=p.handoffStage||p.stage||'Discovered';p.pri
  'Atlas Manufacturing':{createdAt:'2026-10-14',closeDate:'2027-02-05',stage:'Lost',lostReason:'Budget'}
  };
  prospects.forEach(p=>{const m=demoRevenueMeta[p.company];if(m){p.createdAt=p.createdAt||m.createdAt;p.closeDate=p.closeDate||m.closeDate;if(!p.handoffUpdated&&m.stage){p.stage=m.stage;p.handoffStage=m.stage;p.lostReason=p.lostReason||m.lostReason||''}}});
-accountRecords=migrateAccountStore();prospects=accountRecords;persistAccountStore();
+
 const $=s=>document.querySelector(s);
 function readStore(key,fallback,valid){try{const raw=localStorage.getItem(key);if(raw===null)return fallback;const value=JSON.parse(raw);return !valid||valid(value)?value:fallback}catch(error){console.warn('Ignoring invalid local data for '+key,error);return fallback}}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
@@ -306,6 +306,7 @@ $('#wfRun').addEventListener('click',()=>{const p=wfAccount(),done=wfDone[p.comp
 $('#wfReset').addEventListener('click',()=>{const p=wfAccount();delete wfDone[p.company];wfSave();wfRender();$('#wfOutput').textContent='Workflow reset for '+p.company;toast('Workflow reset')});
 $('#wfApprove').addEventListener('click',()=>{const p=wfAccount();approvals.unshift({id:Date.now(),type:'Outreach draft',title:p.company+' · Personalised outreach draft',detail:'Prepared in workflow runner. Verify all claims before use.',owner:'GTM Drafter'});localStorage.setItem('dp_approvals',JSON.stringify(approvals));approvalRender();wfHistory.unshift({account:p.company,stage:'Draft sent to approval centre',when:new Date().toLocaleString()});wfSave();wfRender();toast('Draft added to approvals')});
 let intelligenceAccounts=readStore('dp_intelligence_accounts',[],Array.isArray);
+let accountRecords=migrateAccountStore();prospects=accountRecords;persistAccountStore();
 
 /* Account data layer v2: stable IDs, legacy migration, duplicate consolidation and a single local account collection. */
 const ACCOUNT_STORE_KEY='dp_accounts_v2';
