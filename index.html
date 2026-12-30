@@ -174,6 +174,7 @@ prospects.forEach(p=>{p.handoffStage=p.handoffStage||p.stage||'Discovered';p.pri
  'Atlas Manufacturing':{createdAt:'2026-10-14',closeDate:'2027-02-05',stage:'Lost',lostReason:'Budget'}
  };
  prospects.forEach(p=>{const m=demoRevenueMeta[p.company];if(m){p.createdAt=p.createdAt||m.createdAt;p.closeDate=p.closeDate||m.closeDate;if(!p.handoffUpdated&&m.stage){p.stage=m.stage;p.handoffStage=m.stage;p.lostReason=p.lostReason||m.lostReason||''}}});
+accountRecords=migrateAccountStore();prospects=accountRecords;persistAccountStore();
 const $=s=>document.querySelector(s);
 function readStore(key,fallback,valid){try{const raw=localStorage.getItem(key);if(raw===null)return fallback;const value=JSON.parse(raw);return !valid||valid(value)?value:fallback}catch(error){console.warn('Ignoring invalid local data for '+key,error);return fallback}}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
@@ -234,12 +235,11 @@ function approvalRender(){$('#approvalCount').textContent=approvals.length+' pen
 let activeAccountName='';
 const escHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function getAccountRecord(name){
- const key=String(name||'').trim().toLowerCase();
- const p=prospects.find(x=>String(x.company||'').trim().toLowerCase()===key);
- const a=intelligenceAccounts.find(x=>String(x.name||'').trim().toLowerCase()===key);
- if(!p&&!a)return null;
- if(!p){prospects.unshift({company:a.name,industry:a.industry||'Unclassified',score:Number(a.score)||0,signal:a.signal||'Imported account',stage:'Discovered',handoffStage:'Discovered',priority:'Medium',owner:'Unassigned',value:0,nextAction:'Validate account signal and qualify business need',dueDate:'',createdAt:new Date().toISOString().slice(0,10)});}
- const record=prospects.find(x=>String(x.company||'').trim().toLowerCase()===key);
+ const key=accountKey(name);
+ const a=intelligenceAccounts.find(x=>accountKey(x.name)===key);
+ let record=findAccountRecord(name);
+ if(!record&&a){record=upsertAccountRecord({company:a.name,industry:a.industry||'Unclassified',score:Number(a.score)||0,signal:a.signal||'Imported account',stage:'Discovered',handoffStage:'Discovered',priority:'Medium',owner:'Unassigned',value:0,nextAction:'Validate account signal and qualify business need',dueDate:''});}
+ if(!record)return null;
  if(a){record.source=record.source||a.source;record.website=record.website||a.website||a.domain||'';record.geography=record.geography||a.geography||'';record.researchNotes=record.researchNotes||a.overview||a.insights||'';record.evidenceUrls=record.evidenceUrls||a.sourceUrls||[];record.radarSignal=a.signal||record.signal;record.radarFit=a.score||record.score;}
  record.accountId=record.accountId||'acct_'+key.replace(/[^a-z0-9]+/g,'_');
  record.lifecycle=record.lifecycle||(['Won'].includes(record.handoffStage||record.stage)?'Onboarding':'Prospect');
@@ -250,7 +250,8 @@ function getAccountRecord(name){
 function saveAccountRecord(p){
  p.handoffStage=p.stage||p.handoffStage||'Discovered';
  p.updatedAt=new Date().toISOString();
- localStorage.setItem('dp_prospects',JSON.stringify(prospects));
+ p=upsertAccountRecord(p);
+ prospects=accountRecords;
  const a=intelligenceAccounts.find(x=>String(x.name||'').toLowerCase()===String(p.company||'').toLowerCase());
  if(a){Object.assign(a,{industry:p.industry,score:p.score,signal:p.signal,website:p.website,domain:p.website,geography:p.geography,overview:p.researchNotes,sourceUrls:p.evidenceUrls});localStorage.setItem('dp_intelligence_accounts',JSON.stringify(intelligenceAccounts));}
  rows();filterProspects();renderIntelligence();renderOpportunityManagement();renderRevenueIntelligence();wfRender();
@@ -305,6 +306,51 @@ $('#wfRun').addEventListener('click',()=>{const p=wfAccount(),done=wfDone[p.comp
 $('#wfReset').addEventListener('click',()=>{const p=wfAccount();delete wfDone[p.company];wfSave();wfRender();$('#wfOutput').textContent='Workflow reset for '+p.company;toast('Workflow reset')});
 $('#wfApprove').addEventListener('click',()=>{const p=wfAccount();approvals.unshift({id:Date.now(),type:'Outreach draft',title:p.company+' · Personalised outreach draft',detail:'Prepared in workflow runner. Verify all claims before use.',owner:'GTM Drafter'});localStorage.setItem('dp_approvals',JSON.stringify(approvals));approvalRender();wfHistory.unshift({account:p.company,stage:'Draft sent to approval centre',when:new Date().toLocaleString()});wfSave();wfRender();toast('Draft added to approvals')});
 let intelligenceAccounts=readStore('dp_intelligence_accounts',[],Array.isArray);
+
+/* Account data layer v2: stable IDs, legacy migration, duplicate consolidation and a single local account collection. */
+const ACCOUNT_STORE_KEY='dp_accounts_v2';
+const ACCOUNT_SCHEMA_VERSION=2;
+const accountKey=v=>String(v||'').trim().toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+const accountIdFor=p=>'acct_'+accountKey(p.domain||p.website||p.company).replace(/ /g,'_');
+function mergeAccountRecords(base,incoming){
+ const merged={...base};
+ for(const [k,v] of Object.entries(incoming||{})){
+  if(v!==undefined&&v!==null&&v!==''&&(!(Array.isArray(v))||v.length)&&(!(typeof v==='number')||v!==0))merged[k]=v;
+ }
+ merged.activity=[...(Array.isArray(base.activity)?base.activity:[]),...(Array.isArray(incoming?.activity)?incoming.activity:[])];
+ const seen=new Set();merged.activity=merged.activity.filter(x=>{const key=[x.type,x.detail,x.at].join('|');if(seen.has(key))return false;seen.add(key);return true}).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))).slice(0,100);
+ merged.accountId=base.accountId||incoming?.accountId||accountIdFor(merged);
+ merged.createdAt=base.createdAt||incoming?.createdAt||new Date().toISOString();
+ merged.updatedAt=incoming?.updatedAt||base.updatedAt||merged.createdAt;
+ return merged;
+}
+function migrateAccountStore(){
+ const stored=readStore(ACCOUNT_STORE_KEY,null,v=>v&&v.schemaVersion===ACCOUNT_SCHEMA_VERSION&&Array.isArray(v.accounts));
+ const candidates=[...(stored?.accounts||[]),...prospects];
+ const byKey=new Map();
+ for(const p of candidates){const key=accountKey(p.domain||p.website||p.company);if(!key)continue;const old=byKey.get(key);byKey.set(key,old?mergeAccountRecords(old,p):mergeAccountRecords({},p));}
+ for(const a of intelligenceAccounts){const key=accountKey(a.domain||a.website||a.name);if(!key)continue;const incoming={company:a.name,industry:a.industry,score:Number(a.score)||0,signal:a.signal,source:a.source,website:a.website||a.domain,geography:a.geography,researchNotes:a.overview||a.insights,evidenceUrls:a.sourceUrls||[],radarSignal:a.signal,radarFit:a.score};const old=byKey.get(key);byKey.set(key,old?mergeAccountRecords(old,incoming):mergeAccountRecords({},incoming));}
+ const accounts=[...byKey.values()];
+ accounts.forEach(p=>{p.accountId=p.accountId||accountIdFor(p);p.handoffStage=p.handoffStage||p.stage||'Discovered';p.stage=p.handoffStage;p.activity=Array.isArray(p.activity)?p.activity:[]});
+ return accounts;
+}
+let accountRecords=migrateAccountStore();
+function persistAccountStore(){
+ localStorage.setItem(ACCOUNT_STORE_KEY,JSON.stringify({schemaVersion:ACCOUNT_SCHEMA_VERSION,updatedAt:new Date().toISOString(),accounts:accountRecords}));
+}
+function syncAccountArrays(){
+ prospects=accountRecords;
+ localStorage.setItem('dp_prospects',JSON.stringify(prospects));
+}
+function upsertAccountRecord(p){
+ const id=p.accountId||accountIdFor(p),idx=accountRecords.findIndex(x=>x.accountId===id||accountKey(x.domain||x.website||x.company)===accountKey(p.domain||p.website||p.company));
+ const next=idx>=0?mergeAccountRecords(accountRecords[idx],p):mergeAccountRecords({},p);
+ next.accountId=id;next.updatedAt=new Date().toISOString();
+ if(idx>=0)accountRecords[idx]=next;else accountRecords.unshift(next);
+ syncAccountArrays();persistAccountStore();return next;
+}
+function findAccountRecord(name){const key=accountKey(name);return accountRecords.find(p=>p.accountId===name||accountKey(p.company)===key||accountKey(p.domain||p.website)===key)||null;}
+
 function renderIntelligence(){const el=$('#intelligenceRows');if(!el)return;el.innerHTML=intelligenceAccounts.length?intelligenceAccounts.map((a,i)=>'<tr><td class="company">'+a.name+'</td><td>'+a.source+'</td><td>'+a.signal+'</td><td class="score">'+(a.score||'—')+'</td><td><button class="link" data-account-detail="'+a.name.replace(/"/g,'&quot;')+'">Open 360 ↗</button> <button class="link" data-promote="'+i+'">Send to Cockpit</button></td></tr>').join(''):'<tr><td colspan="5" class="empty-note">No imported or discovered accounts yet.</td></tr>'}
 function addIntel(a){intelligenceAccounts.unshift(a);localStorage.setItem('dp_intelligence_accounts',JSON.stringify(intelligenceAccounts));renderIntelligence()}
 $('#lookupAccount').addEventListener('click',()=>{const name=$('#accountLookup').value.trim();if(!name){toast('Enter an account name');return}$('#accountInsightResult').textContent='ACCOUNT INTELLIGENCE REQUEST\nAccount: '+name+'\n\nThe production workflow will resolve the company and domain, then collect: company overview, products and services, geography, industry, leadership, recent news, hiring and investment signals, marketing / advertising footprint, technology stack, competitors, growth hypotheses and source links.\n\nCurrent prototype status: live web research is not connected. This is a research brief template, not verified information. Connect a backend research provider to populate evidence and citations.';addIntel({name,source:'Manual lookup',signal:'Enrichment requested · awaiting live provider',score:'Pending'});toast('Account added to intelligence queue')});
