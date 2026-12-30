@@ -306,7 +306,6 @@ $('#wfRun').addEventListener('click',()=>{const p=wfAccount(),done=wfDone[p.comp
 $('#wfReset').addEventListener('click',()=>{const p=wfAccount();delete wfDone[p.company];wfSave();wfRender();$('#wfOutput').textContent='Workflow reset for '+p.company;toast('Workflow reset')});
 $('#wfApprove').addEventListener('click',()=>{const p=wfAccount();approvals.unshift({id:Date.now(),type:'Outreach draft',title:p.company+' · Personalised outreach draft',detail:'Prepared in workflow runner. Verify all claims before use.',owner:'GTM Drafter'});localStorage.setItem('dp_approvals',JSON.stringify(approvals));approvalRender();wfHistory.unshift({account:p.company,stage:'Draft sent to approval centre',when:new Date().toLocaleString()});wfSave();wfRender();toast('Draft added to approvals')});
 let intelligenceAccounts=readStore('dp_intelligence_accounts',[],Array.isArray);
-let accountRecords=migrateAccountStore();prospects=accountRecords;persistAccountStore();
 
 /* Account data layer v2: stable IDs, legacy migration, duplicate consolidation and a single local account collection. */
 const ACCOUNT_STORE_KEY='dp_accounts_v2';
@@ -335,7 +334,7 @@ function migrateAccountStore(){
  accounts.forEach(p=>{p.accountId=p.accountId||accountIdFor(p);p.handoffStage=p.handoffStage||p.stage||'Discovered';p.stage=p.handoffStage;p.activity=Array.isArray(p.activity)?p.activity:[]});
  return accounts;
 }
-let accountRecords=migrateAccountStore();
+let accountRecords=migrateAccountStore();prospects=accountRecords;persistAccountStore();
 function persistAccountStore(){
  localStorage.setItem(ACCOUNT_STORE_KEY,JSON.stringify({schemaVersion:ACCOUNT_SCHEMA_VERSION,updatedAt:new Date().toISOString(),accounts:accountRecords}));
 }
